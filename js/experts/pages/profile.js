@@ -6,6 +6,36 @@ import { debounce } from '../utils/debounce.js';
 
 class ProfileApp {
     async init() {
+        await dataService.loadExpertDetails();
+        await dataService.loadSimilarProfiles();
+
+        const params = new URLSearchParams(window.location.search);
+        const auid = params.get('auid');
+        const expert = dataService.getExpertByAuid(auid);
+
+        if (!expert) return;
+
+        this.currentPapers = dataService.getPapersByAuid(auid);
+
+        this.renderHeader(expert);
+        this.renderSimilarProfiles(auid);
+        this.initEvents();
+
+        this.refreshProfile();
+    }
+
+    renderHeader(expert) {
+        const totalCited = expert.publications.reduce((sum, p) => sum + (p.total_citations || 0), 0);
+        UIManager.el('expertHeader').innerHTML = `
+        <div class="card profile-header" style="margin-bottom: 20px;">
+            <h2 style="margin-top:0;">${expert.name}</h2>
+            <p>${expert.title || ''}, ${expert.department || ''}</p>
+            <p><strong>${expert.college || ''}</strong></p>
+            <div style="margin-top:10px; font-weight:bold; color:#2980b9;">
+                Total Cited: ${totalCited}
+            </div>
+        </div>`;
+    }
     await dataService.loadExpertDetails();
     await dataService.loadSimilarProfiles();
 
@@ -68,6 +98,9 @@ class ProfileApp {
         } else {
             similarEl.style.display = 'block';
             const links = similarAuids.map(similarAuid => {
+                const similarExpert = dataService.getExpertByAuid(similarAuid);
+                const name = similarExpert ? similarExpert.name : similarAuid;
+                return `<a href="papers.html?auid=${encodeURIComponent(similarAuid)}" class="similar-profile-link">${name}</a>`;
     const similarExpert = dataService.getExpertByAuid(similarAuid);
     const name = similarExpert ? similarExpert.name : similarAuid;
 

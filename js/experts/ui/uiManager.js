@@ -15,6 +15,30 @@ export const UIManager = {
     },
 
     renderExperts(experts, recencyYear) {
+        const container = this.el('expertsList');
+        if (!container) return;
+
+        if (experts.length === 0) {
+            container.innerHTML = '<p>No experts match your filters.</p>';
+            return;
+        }
+
+        container.innerHTML = experts.map(expert => {
+            const effective = Logic.calculateCitationsSince(expert, recencyYear);
+            const label = recencyYear <= 1999 ? "Total Cited" : `Citations Since ${recencyYear}`;
+            return `
+            <div class="card expert-card" onclick="window.location.href='papers.html?auid=${expert.id}'">
+                <h3>${expert.name}</h3>
+                <p><strong>Title:</strong> ${expert.title}</p>
+                <p><strong>College:</strong> ${expert.college}</p>
+                <p style="font-size:0.8em; color:#666;">${expert.degree}</p>
+                <div class="stats">
+                    <span style="font-weight:bold; color:#2980b9;">${label}: ${effective}</span>
+                </div>
+                <button class="view-papers-btn">View Papers</button>
+            </div>`;
+        }).join('');
+    },
     const container = this.el('expertsList');
     if (!container) return;
 
@@ -116,6 +140,8 @@ export const UIManager = {
             <div class="checkbox-visual" style="flex-direction: column; align-items: flex-start; gap: 4px;">
                 <div style="display:flex; align-items:center; gap:8px; width: 100%;">
                     <input type="checkbox" value="${item.name}" id="${parentPrefix}_${item.name.replace(/[^a-zA-Z0-9]/g, '')}" class="filter-cb parent-cb">
+                    <label for="${parentPrefix}_${item.name.replace(/[^a-zA-Z0-9]/g, '')}"><strong>${item.name}</strong></label>
+                </div>
 <label for="${parentPrefix}_${item.name.replace(/[^a-zA-Z0-9]/g, '')}" class="college-label">
     <img 
         src="images/college_icons/${item.name}.svg"
