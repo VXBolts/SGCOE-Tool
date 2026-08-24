@@ -36,6 +36,56 @@ class ProfileApp {
             </div>
         </div>`;
     }
+    await dataService.loadExpertDetails();
+    await dataService.loadSimilarProfiles();
+
+    const params = new URLSearchParams(window.location.search);
+    this.auid = params.get('auid');   // store it on the class
+
+    const expert = dataService.getExpertByAuid(this.auid);
+
+    if (!expert) return;
+
+    this.currentPapers = dataService.getPapersByAuid(this.auid);
+
+    this.renderHeader(expert);
+    this.renderSimilarProfiles(this.auid);
+    this.initEvents();
+
+    this.refreshProfile();
+}
+
+   renderHeader(expert) {
+    const totalCited = expert.publications.reduce(
+        (sum, p) => sum + (p.total_citations || 0), 0
+    );
+
+    const expertId = this.auid;  // 🔥 correct source of ID
+    const imgPath = `images/headshots/${expertId}.jpg`;
+
+    UIManager.el('expertHeader').innerHTML = `
+        <div class="card profile-header">
+
+            <div class="profile-headshot">
+                <img 
+                    src="${imgPath}" 
+                    alt="${expert.name}"
+                    onerror="this.onerror=null; this.src='images/headshots/default.jpg';"
+                >
+            </div>
+
+            <div class="profile-info">
+                <h2>${expert.name}</h2>
+                <p>${expert.title || ''}, ${expert.department || ''}</p>
+                <p><strong>${expert.college || ''}</strong></p>
+                <div class="profile-citations">
+                    Total Cited: ${totalCited}
+                </div>
+            </div>
+
+        </div>
+    `;
+}
 
     renderSimilarProfiles(auid) {
         const similarAuids = dataService.getSimilarProfileAuids(auid).slice(0, 10);
@@ -51,6 +101,27 @@ class ProfileApp {
                 const similarExpert = dataService.getExpertByAuid(similarAuid);
                 const name = similarExpert ? similarExpert.name : similarAuid;
                 return `<a href="papers.html?auid=${encodeURIComponent(similarAuid)}" class="similar-profile-link">${name}</a>`;
+    const similarExpert = dataService.getExpertByAuid(similarAuid);
+    const name = similarExpert ? similarExpert.name : similarAuid;
+
+    const imgPath = `images/headshots/${similarAuid}.jpg`;
+
+    return `
+        <a href="papers.html?auid=${encodeURIComponent(similarAuid)}"
+           class="similar-profile-item">
+
+            <div class="similar-img-wrapper">
+                <img 
+                    src="${imgPath}"
+                    alt="${name}"
+                    onerror="this.onerror=null; this.src='images/headshots/default.jpg';"
+                >
+            </div>
+
+            <span class="similar-name">${name}</span>
+
+        </a>
+    `;
             }).join('');
             similarEl.innerHTML = `<label><strong>Similar researchers</strong></label><div class="similar-profiles-links">${links}</div>`;
         }

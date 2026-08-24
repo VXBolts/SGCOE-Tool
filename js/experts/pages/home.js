@@ -76,6 +76,12 @@ class HomeApp {
             const debouncedRefresh = debounce(() => this.refreshHome(), 300);
             citationInput.addEventListener('input', debouncedRefresh);
         }
+
+        const clearTop = UIManager.el('clearFiltersTop');
+const clearBottom = UIManager.el('clearFiltersBottom');
+
+if (clearTop) clearTop.addEventListener('click', () => this.clearFilters());
+if (clearBottom) clearBottom.addEventListener('click', () => this.clearFilters());
     }
 
     get state() {
@@ -98,6 +104,38 @@ class HomeApp {
 
         UIManager.renderExperts(sorted, state.recencyYear);
     }
+    clearFilters() {
+
+    // Uncheck all checkboxes
+    document.querySelectorAll('.filters input[type="checkbox"]')
+        .forEach(cb => cb.checked = false);
+
+    // Reset citation input
+    const citationInput = UIManager.el('citationInput');
+    if (citationInput) citationInput.value = 0;
+
+    // Reset time slider
+    const range = UIManager.el('recencyStartYearRange');
+    if (range) {
+        range.value = 1999;
+        const label = UIManager.el('recencyLabel');
+        if (label) label.innerText = 'All Time';
+    }
+
+    // Clear search
+    const searchInput = UIManager.el('searchInput');
+    if (searchInput) searchInput.value = '';
+
+    const ghost = UIManager.el('searchGhost');
+    if (ghost) ghost.value = '';
+
+    // Collapse nested departments
+    document.querySelectorAll('.nested-checkboxes')
+        .forEach(div => div.style.display = 'none');
+
+    // Refresh results
+    this.refreshHome();
+}
 }
 
 // Bootstrap

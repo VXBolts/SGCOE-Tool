@@ -39,6 +39,58 @@ export const UIManager = {
             </div>`;
         }).join('');
     },
+    const container = this.el('expertsList');
+    if (!container) return;
+
+    if (!experts || experts.length === 0) {
+        container.innerHTML = '<p>No experts match your filters.</p>';
+        return;
+    }
+
+    container.innerHTML = experts.map(expert => {
+
+        const expertId = expert.id; // ← assumes id is "san0028"
+        const effective = Logic.calculateCitationsSince(expert, recencyYear);
+        const label = recencyYear <= 1999
+            ? "Total Cited"
+            : `Citations Since ${recencyYear}`;
+
+        const imgPath = `images/headshots/${expertId}.jpg`;
+
+        return `
+        <div class="card expert-card"
+             onclick="window.location.href='papers.html?auid=${expertId}'">
+
+            <div class="expert-img-wrapper">
+                <img
+                    src="${imgPath}"
+                    alt="${expert.name}"
+                    class="expert-headshot"
+                    loading="lazy"
+                    onerror="this.onerror=null; this.src='images/headshots/default.jpg';">
+            </div>
+
+            <h3>${expert.name}</h3>
+            <p><strong>Title:</strong> ${expert.title || ''}</p>
+            <p><strong>College:</strong> ${expert.college || ''}</p>
+            <p><strong>Departments:</strong> ${expert.department || ''}</p>
+            <p style="font-size:0.8em; color:#666;">
+                ${expert.degree || ''}
+            </p>
+
+            <div class="stats">
+                <span style="font-weight:bold; color:#2980b9;">
+                    ${label}: ${effective}
+                </span>
+            </div>
+
+            <button class="view-papers-btn">
+                View Papers
+            </button>
+
+        </div>`;
+    }).join('');
+},
 
     renderPapers(papers, recencyYear) {
         const container = this.el('papersList');
@@ -90,6 +142,15 @@ export const UIManager = {
                     <input type="checkbox" value="${item.name}" id="${parentPrefix}_${item.name.replace(/[^a-zA-Z0-9]/g, '')}" class="filter-cb parent-cb">
                     <label for="${parentPrefix}_${item.name.replace(/[^a-zA-Z0-9]/g, '')}"><strong>${item.name}</strong></label>
                 </div>
+<label for="${parentPrefix}_${item.name.replace(/[^a-zA-Z0-9]/g, '')}" class="college-label">
+    <img 
+        src="images/college_icons/${item.name}.svg"
+        class="college-icon"
+        alt="${item.name}"
+        onerror="this.style.display='none';"
+    >
+    <strong>${item.name}</strong>
+</label>                </div>
                 <div class="nested-checkboxes" style="margin-left: 24px; display: none; width: 100%; margin-top: 4px;">
                     ${item.children.map(child => `
                         <div class="checkbox-visual" style="margin-bottom: 4px;">
